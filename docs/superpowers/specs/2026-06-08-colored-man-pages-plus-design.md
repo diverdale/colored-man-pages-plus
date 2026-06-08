@@ -24,9 +24,12 @@ what makes curated themes and per-role overrides worthwhile.
   off to `bat`, loses custom roles/links/separators and adds a hard dep; C =
   blind regex, throws away groff's correct attribute info and is fragile.)
 - **Theming model:** curated named themes + per-role overrides.
-- **Built-in themes:** Dracula, Catppuccin Mocha, Gruvbox, Tokyo Night, plus
-  `auto` (inherits the terminal's 16 ANSI colors / picks light vs dark) and a
-  `light` variant.
+- **Built-in themes:** Dracula, Catppuccin Mocha, Gruvbox, Tokyo Night, a
+  `light` variant, and `ansi` (maps roles onto the terminal's own 16 ANSI
+  colors, so it inherits whatever scheme the user already runs — zero config).
+- **`auto` mode** (distinct from a theme): query the terminal background and
+  select the `light` theme on a light background, otherwise the configured dark
+  theme. Orthogonal to *which* dark theme is configured.
 - **Enhancements:** OSC-8 clickable links, auto light/dark detection, a
   `man-theme` switcher command, and section separator rules.
 - **Core scope:** `man`, `dman`, `debman` (matches the stock plugin → drop-in).
@@ -74,7 +77,9 @@ colored-man-pages-plus/
 │   ├── catppuccin.zsh
 │   ├── gruvbox.zsh
 │   ├── tokyonight.zsh
-│   └── light.zsh           # 'auto' is logic, not a file
+│   ├── light.zsh
+│   └── ansi.zsh            # roles → terminal's 16 ANSI colors
+│                           # 'auto' is mode logic, not a theme file
 ├── test/
 │   ├── fixtures/           # captured groff output + expected ANSI
 │   └── *.zsh               # plain-zsh + diff harness
@@ -136,8 +141,11 @@ typeset -gA COLORED_MAN_dracula=(
 
 1. **Per-role user override** — `COLORED_MAN_OVERRIDE[flag]="#ff0000"`
 2. **Selected theme** — `zstyle ':colored-man:theme' name dracula` *or*
-   `COLORED_MAN_THEME=dracula`
-3. **`auto`** — `detect-bg.zsh` (OSC-11) picks `light` vs the default dark theme
+   `COLORED_MAN_THEME=dracula`. The special value `ansi` maps roles to the
+   terminal's 16 ANSI colors. The special value `auto` enables background
+   detection (below).
+3. **`auto` mode** — `detect-bg.zsh` (OSC-11) selects the `light` theme on a
+   light background, otherwise the configured/default dark theme.
 4. **Fallback** — built-in dark default
 
 The resolver converts each hex to ANSI at the terminal's real depth: truecolor
